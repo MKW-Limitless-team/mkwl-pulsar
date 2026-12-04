@@ -21,7 +21,7 @@ PULSAR = "./PulsarEngine"
 BUILD = "build"
 MYDIRS = []
 
-RIIVO = "C:/Users/pc/AppData/Roaming/Dolphin Emulator/Load/Riivolution/Limitless V8b3/Lim V8b3/Binaries/"
+RIIVO = "C:/Users/pc/AppData/Roaming/Dolphin Emulator/Load/Riivolution/Limitless V8b5/Lim V8b5/Binaries/"
 
 COMPILER = "C:/Program Files (x86)/Freescale/CW for MPC55xx and MPC56xx 2.10/PowerPC_EABI_Tools/Command_Line_Tools/mwcceppc.exe"
 FLAGS = (f'-I- -i "{ENGINE}" -i "{GAMESOURCE}" -i "{PULSAR}" ' +
@@ -117,5 +117,3 @@ if __name__ == "__main__":
 	if proc.returncode == 0 and RIIVO != "":
 		log("Copying binary...")
 		shutil.copy(f"{BUILD}/Code.pul", f"{RIIVO}/Code.pul")
-
-	input("Done! Press enter to close.")
