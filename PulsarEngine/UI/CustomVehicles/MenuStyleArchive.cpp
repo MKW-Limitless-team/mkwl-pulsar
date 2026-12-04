@@ -22,6 +22,7 @@ namespace CustomVehicles {
 
 //---- state and game types ----
 
+bool menuStylePreview = false; //set by the combo roulette to suppress archive rebinds
 static u8 menuBoundStyle[4] = {0, 0, 0, 0};
 static bool iconRebindPending = false;
 static bool iconLatchesCleared = false;
@@ -157,10 +158,12 @@ static void ProcessStyleInput(const SectionMgr& mgr, Page* top) {
     }
 
     const u32 kart = StatBars::GetHoveredVehicle(0, mgr.sectionParams->karts[0]);
-    if(kartSelectUi.shownKart != kart || kartSelectUi.shownStyle != playstyles[0]) {
+    const bool styleChanged = kartSelectUi.shownStyle != playstyles[0];
+    if(kartSelectUi.shownKart != kart || styleChanged) {
         kartSelectUi.shownKart = kart;
         kartSelectUi.shownStyle = playstyles[0];
         SetStyleLabel(*reinterpret_cast<Pages::Menu*>(top), kart, playstyles[0]);
+        if(styleChanged) StatBars::RefreshGridBars(0, static_cast<KartId>(kart));
     }
 
     Input::RealControllerHolder* holder = mgr.pad.padInfos[0].controllerHolder;
@@ -171,6 +174,10 @@ static void ProcessStyleInput(const SectionMgr& mgr, Page* top) {
 
     const ToggleButtons& toggle = TOGGLE_BUTTONS[ControllerForHud(mgr, 0)];
     const u16 inputs = holder->inputStates[0].buttonRaw;
+    if(reinterpret_cast<const Pages::MenuInteractable*>(top)->controlsManipulatorManager.inaccessible) {
+        kartSelectUi.heldButtons = static_cast<u16>(inputs & (toggle.prev | toggle.next));
+        return;
+    }
     const u16 pressed = static_cast<u16>((inputs & (toggle.prev | toggle.next)) & ~kartSelectUi.heldButtons);
     kartSelectUi.heldButtons = static_cast<u16>(inputs & (toggle.prev | toggle.next));
     if((inputs & toggle.prev) != 0) EatButton(*holder, toggle.prev, toggle.prevAction);
@@ -190,7 +197,6 @@ static void ProcessStyleInput(const SectionMgr& mgr, Page* top) {
 
     playstyles[0] = static_cast<u8>(next);
     Audio::RSARPlayer::PlaySoundById(step > 0 ? SOUND_ID_RIGHT_ARROW_PRESS : SOUND_ID_LEFT_ARROW_PRESS, 0, nullptr);
-    StatBars::RefreshGridBars(0, static_cast<KartId>(kart));
 }
 
 //---- menu archive binding ----
@@ -386,6 +392,7 @@ static void ProcessIconRebind() {
 }
 
 static void ProcessMenuRebindRequests() {
+    if(menuStylePreview) return;
     const SectionMgr* mgr = SectionMgr::sInstance;
     if(mgr == nullptr || mgr->curSection == nullptr) return;
     Pages::ModelRenderer* renderer = mgr->curSection->Get<Pages::ModelRenderer>();

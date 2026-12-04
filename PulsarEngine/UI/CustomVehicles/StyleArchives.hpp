@@ -7,6 +7,8 @@ namespace Pulsar {
 namespace UI {
 namespace CustomVehicles {
 
+extern bool menuStylePreview;
+
 extern "C" {
 extern const char* VEHICLE_NAMES[VEHICLE_COUNT];
 extern const char* CHARACTER_NAMES[CHARACTER_COUNT];

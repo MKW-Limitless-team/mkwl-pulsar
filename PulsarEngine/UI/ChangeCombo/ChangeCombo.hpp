@@ -62,6 +62,7 @@ public:
     void BeforeControlUpdate() override;
     ButtonMachine* GetKartButton(u32 idx) const;
     u32 randomizedKartPos; //from 0 to 11
+    u8 randomizedStyle;
     s32 rouletteCounter;
     u32 rolledKartPos; //from 0 to 11
 };
