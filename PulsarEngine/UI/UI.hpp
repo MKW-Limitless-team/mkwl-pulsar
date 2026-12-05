@@ -178,8 +178,9 @@ enum BMG {
     BMG_TEAMS_ENABLED = 0x2912,
     BMG_TEAMS_DISABLED = 0x2913,
 
-    //playstyle names, per vehicle: id = BMG_PLAYSTYLE_NAMES + kartId * 4 + styleIdx
-    BMG_PLAYSTYLE_NAMES = 0x2935,
+    //playstyle names and vehicle info: id = BMG_VEHICLE_STYLE_BASE + (kartId + style * VEHICLE_COUNT) * 0x10 + Y
+    //Y = 0: Vehicle Name, Y = 1: Style Name, Y = 2: Author Name, Y = 3: Information
+    BMG_VEHICLE_STYLE_BASE = 0x9000,
 
     //froom
     BMG_PLAY_OTT = 0x2914,

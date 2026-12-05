@@ -39,7 +39,7 @@ struct RKGHeader {
     u16 inputSectionLength; //uncompressed length 0xE
     u32 lapCount : 1;
     u8 lapSplits[0x20 - 0x11];
-    u8 unknown_5[0x34 - 0x20];
+    u8 unknown_5[0x34 - 0x20]; // playstyle (0-4)
     u8 countryCode;
     u8 stateCode;
     u16 locationCode;

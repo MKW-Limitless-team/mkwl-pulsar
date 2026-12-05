@@ -10,6 +10,7 @@ namespace StatBars {
 
 void RefreshGridBars(u8 hud, KartId hoveredKart);
 KartId GetHoveredVehicle(u8 hud, KartId fallback);
+static const u8 PANE_FLAG_VISIBLE = 0x1;
 
 }//namespace StatBars
 }//namespace UI

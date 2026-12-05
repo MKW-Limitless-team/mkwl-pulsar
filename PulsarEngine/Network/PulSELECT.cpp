@@ -41,7 +41,7 @@ void BeforeSELECTSend(RKNet::PacketHolder<PulSELECT>* packetHolder, PulSELECT* s
     packetHolder->Copy(src, len);
     //encode the playstyle into the transmitted copy's kart ids: kart + 36 * style
     for(u8 slot = 0; slot < 2; ++slot) {
-        packetHolder->packet->playersData[slot].kart += 36 * (UI::playstyles[slot] & 3);
+        packetHolder->packet->playersData[slot].kart += 36 * CustomVehicles::playstyles[slot];
     }
 }
 kmCall(0x80661040, BeforeSELECTSend);

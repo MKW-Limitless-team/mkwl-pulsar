@@ -70,8 +70,8 @@ static void UpdateInfoPlaystyle(GhostInfoControl* control, GhostData* data, u32 
         }
 
         u8 playstyle = (u8)(data->userData[0] >> 8);
-        if (playstyle < STYLE_COUNT) {
-            u32 bmgId = BMG_PLAYSTYLE_NAMES + data->kartId * STYLE_COUNT + playstyle;
+        if (playstyle < CustomVehicles::STYLE_COUNT) {
+            u32 bmgId = CustomVehicles::BmgPlaystyleName(data->kartId, playstyle);
             base->SetTextBoxMessage("nintendo", bmgId);
             base->SetPaneVisibility("nintendo", true);
         } else {

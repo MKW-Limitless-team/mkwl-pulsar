@@ -36,6 +36,9 @@ enum Context {
     PULSAR_KOFINAL,
     //Start CTs, makes a friend room convert itself into a public regional room
     PULSAR_STARTCTS,
+    PULSAR_GIMMICK_DISABLED,
+    PULSAR_GIMMICK_ENABLED,
+    PULSAR_GIMMICK_EXCLUSIVE, 
     PULSAR_CONTEXT_COUNT,
 };
 

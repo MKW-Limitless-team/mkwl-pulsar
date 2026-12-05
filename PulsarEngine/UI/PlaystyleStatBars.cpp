@@ -173,8 +173,8 @@ static void Sort(float* values, u32 count) {
 
 static void ComputeRanges() {
     if(kartParamEntries == nullptr) return;
-    const u32 total = VEHICLE_COUNT * STYLE_COUNT;
-    float values[VEHICLE_COUNT * STYLE_COUNT];
+    const u32 total = CustomVehicles::VEHICLE_COUNT * (CustomVehicles::STYLE_COUNT - 1); //exclude style 4 (gimmick) from scale computation
+    float values[CustomVehicles::VEHICLE_COUNT * (CustomVehicles::STYLE_COUNT - 1)];
     for(u32 stat = 0; stat < STAT_COUNT; ++stat) {
         for(u32 e = 0; e < total; ++e) {
             values[e] = ExtractStat(kartParamEntries + e * ENTRY_SIZE, stat);
@@ -187,8 +187,8 @@ static void ComputeRanges() {
 }
 
 static void SetVisibleBit(nw4r::lyt::Pane* pane, bool visible) {
-    if(visible) pane->flag |= 0x1;
-    else pane->flag &= static_cast<u8>(~0x1);
+    if(visible) pane->flag |= PANE_FLAG_VISIBLE;
+    else pane->flag &= ~PANE_FLAG_VISIBLE;
 }
 
 static u8 ClassifyDriftType(const u8* entry) {
@@ -211,7 +211,7 @@ static u32 ClassifySpecialIcons(const u8* entry, u32* outTypes) {
 }
 
 static void UpdateIcons(nw4r::lyt::Pane* parent, KartId kart, u8 style) {
-    if(parent == nullptr || kartParamEntries == nullptr || kart >= VEHICLE_COUNT) return;
+    if(parent == nullptr || kartParamEntries == nullptr || kart >= CustomVehicles::VEHICLE_COUNT) return;
 
     //resolve the source materials from the current layout instance on every call
     nw4r::lyt::Material* iconMaterials[7];
@@ -221,7 +221,7 @@ static void UpdateIcons(nw4r::lyt::Pane* parent, KartId kart, u8 style) {
         if(src != nullptr) iconMaterials[i] = src->material;
     }
 
-    const u8* styledEntry = kartParamEntries + (kart + VEHICLE_COUNT * style) * ENTRY_SIZE;
+    const u8* styledEntry = kartParamEntries + (kart + CustomVehicles::VEHICLE_COUNT * style) * ENTRY_SIZE;
 
     u8 driftType = ClassifyDriftType(styledEntry);
     u32 specialTypes[3];
@@ -300,7 +300,13 @@ static void UpdateButtonPrompt(CtrlMenuMachineGraph* graph, u8 hud) {
     nw4r::lyt::Pane* promptPane = abArray[0].layout.GetPaneByName(BUTTON_PROMPT_PANE);
     if(promptPane == nullptr) return;
 
-    promptPane->flag |= 0x1;
+    //Exclusive gimmick mode locks every player to style 4, so hide the L/R style-change prompt
+    if(CustomVehicles::GetGimmickMode() == CustomVehicles::GIMMICK_EXCLUSIVE) {
+        promptPane->flag &= ~PANE_FLAG_VISIBLE;
+        return;
+    }
+
+    promptPane->flag |= PANE_FLAG_VISIBLE;
 
     ControllerType ctrlType = GetControllerType(hud);
     u32 bmgId = ControllerToBmgId(ctrlType);
@@ -361,12 +367,12 @@ static bool IsMultiplayerPage(const CtrlMenuMachineGraph* graph) {
 static u32 gameHoveredKarts[4] = {0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF};
 
 KartId GetHoveredVehicle(u8 hud, KartId fallback) {
-    if(hud < 4 && gameHoveredKarts[hud] < VEHICLE_COUNT) return static_cast<KartId>(gameHoveredKarts[hud]);
+    if(hud < 4 && gameHoveredKarts[hud] < CustomVehicles::VEHICLE_COUNT) return static_cast<KartId>(gameHoveredKarts[hud]);
     return fallback;
 }
 
 void GraphUpdateHook(CtrlMenuMachineGraph* graph, CharacterId character, KartId kart) {
-    if(!IsValidGraph(graph) || kart >= VEHICLE_COUNT) return;
+    if(!IsValidGraph(graph) || kart >= CustomVehicles::VEHICLE_COUNT) return;
 
     const u8 hud = HudForGraph(graph);
     if(character != CHARACTER_NONE && hud < 4) {
@@ -380,7 +386,7 @@ void GraphUpdateHook(CtrlMenuMachineGraph* graph, CharacterId character, KartId 
             const s32 size = static_cast<s32>(info.length);
             DVD::Close(&info);
             const s32 readSize = (size + 31) & ~31;
-            static u8 fileBuffer[VEHICLE_COUNT * STYLE_COUNT * ENTRY_SIZE + 4 + 64];
+            static u8 fileBuffer[CustomVehicles::VEHICLE_COUNT * CustomVehicles::STYLE_COUNT * ENTRY_SIZE + 4 + 64];
             u8* alignedBuf = reinterpret_cast<u8*>(
                 (reinterpret_cast<u32>(fileBuffer) + 31) & ~31u);
             //+32: the aligned buffer starts up to 31 bytes in, so reserve that head drift
@@ -398,7 +404,7 @@ void GraphUpdateHook(CtrlMenuMachineGraph* graph, CharacterId character, KartId 
 
     const Racedata* racedata = Racedata::sInstance;
     const GameMode gm = racedata != nullptr ? racedata->menusScenario.settings.gamemode : MODE_VS_RACE;
-    const u8 style = (hud < 4 && !IsBattleMode(gm)) ? playstyles[hud] : 0;
+    const u8 style = (hud < 4 && !CustomVehicles::IsBattleMode(gm)) ? CustomVehicles::playstyles[hud] : 0;
 
     u8* abilities = *reinterpret_cast<u8**>(
         reinterpret_cast<u32>(graph) + 0x174);
@@ -412,7 +418,7 @@ void GraphUpdateHook(CtrlMenuMachineGraph* graph, CharacterId character, KartId 
         const float lo = rangeLo[stat];
         const float hi = rangeHi[stat];
         const u8* baseEntry = kartParamEntries + kart * ENTRY_SIZE;
-        const u8* styledEntry = kartParamEntries + (kart + VEHICLE_COUNT * style) * ENTRY_SIZE;
+        const u8* styledEntry = kartParamEntries + (kart + CustomVehicles::VEHICLE_COUNT * style) * ENTRY_SIZE;
         const float baseValue = ExtractStat(baseEntry, stat);
         const float styledValue = ExtractStat(styledEntry, stat);
 

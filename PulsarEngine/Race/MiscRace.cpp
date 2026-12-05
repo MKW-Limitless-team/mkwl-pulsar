@@ -30,7 +30,7 @@ static void NonGhostPlayerCount(RacedataScenario& scenario, u8* playerCount, u8*
     if (scenario.settings.gamemode != MODE_TIME_TRIAL) for (int i = 0; i < 12; ++i) if (scenario.players[i].playerType == PLAYER_GHOST) --realPlayers;
     system->nonTTGhostPlayersCount = realPlayers;
     if (IsFirstRaceOfSession(scenario)) {
-        UI::CustomVehicles::RandomiseCpuPlaystyles();
+        CustomVehicles::RandomiseCpuPlaystyles();
     }
 }
 kmCall(0x8052fc78, NonGhostPlayerCount);

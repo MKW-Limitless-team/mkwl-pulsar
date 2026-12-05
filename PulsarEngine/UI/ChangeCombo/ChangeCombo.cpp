@@ -238,7 +238,7 @@ ExpKartSelect::ExpKartSelect() : randomizedKartPos(-1), randomizedStyle(0), roul
 void ExpKartSelect::BeforeControlUpdate() {
     s32 roulette = this->rouletteCounter;
     if(roulette == ExpVR::randomDuration) {
-        this->randomizedStyle = playstyles[0];
+        this->randomizedStyle = CustomVehicles::ApplyStyleRestriction(CustomVehicles::playstyles[0]);
         CustomVehicles::menuStylePreview = true;
     }
 
@@ -254,8 +254,19 @@ void ExpKartSelect::BeforeControlUpdate() {
         if(roulette == 1) nextRoll = this->randomizedKartPos;
         else if(isGoodFrame) while(nextRoll == prevRoll) nextRoll = random.NextLimited(12);
         if(isGoodFrame) {
-            playstyles[0] = roulette == 1 ? this->randomizedStyle
-                : static_cast<u8>((playstyles[0] + 1) % STYLE_COUNT);
+            const u8 gimmick = CustomVehicles::GetGimmickMode();
+            u32 nextStyle;
+            if(gimmick == CustomVehicles::GIMMICK_EXCLUSIVE) {
+                nextStyle = CustomVehicles::playstyles[0]; //locked to gimmick style
+            } else if(gimmick == CustomVehicles::GIMMICK_DISABLED) {
+                const u32 mod = CustomVehicles::STYLE_COUNT - 1;
+                nextStyle = (CustomVehicles::playstyles[0] + mod + 1) % mod;
+                if(nextStyle >= 4) nextStyle = 0;
+            } else {
+                nextStyle = (CustomVehicles::playstyles[0] + CustomVehicles::STYLE_COUNT + 1) % CustomVehicles::STYLE_COUNT;
+            }
+            CustomVehicles::playstyles[0] = roulette == 1 ? this->randomizedStyle
+                : static_cast<u8>(nextStyle);
             ButtonMachine* nextButton = this->GetKartButton(nextRoll);
             nextButton->HandleSelect(0, -1);
             nextButton->Select(0);
@@ -266,7 +277,7 @@ void ExpKartSelect::BeforeControlUpdate() {
     else if(roulette == 0) {
         this->rouletteCounter = -1;
         this->GetKartButton(this->randomizedKartPos)->HandleClick(0, -1);
-        playstyles[0] = this->randomizedStyle;
+        CustomVehicles::playstyles[0] = this->randomizedStyle;
         CustomVehicles::menuStylePreview = false;
     }
 

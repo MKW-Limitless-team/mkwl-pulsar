@@ -11,6 +11,7 @@
 namespace Pulsar {
 namespace UI {
 
+    // This page is used to select the playstyle for each player. It is only used in local multiplayer.
 PlaystyleSelect::PlaystyleSelect() : playerCount(1), styleButtons(nullptr), arrows(nullptr) {
     this->onButtonClickHandler.subject = this;
     this->onButtonClickHandler.ptmf = &PlaystyleSelect::OnButtonClick;
@@ -75,8 +76,8 @@ void PlaystyleSelect::OnInit() {
 void PlaystyleSelect::OnActivate() {
     MenuInteractable::OnActivate();
 
-    this->backButton.isHidden = false;
     this->transitionPending = false;
+    this->backButton.isHidden = false;
     for(u8 hud = 0; hud < this->playerCount; ++hud) {
         this->confirmed[hud] = false;
         this->UpdateStyleDisplay(hud);
@@ -84,6 +85,14 @@ void PlaystyleSelect::OnActivate() {
         this->arrows[hud].leftArrow.Toggle(true);
         this->RestorePlayerSelection(hud);
         this->styleButtons[hud].HandleDeselect(hud, 0);
+    }
+
+    //Exclusive gimmick mode locks every player to style 4, so there is no choice to make.
+    if(CustomVehicles::GetGimmickMode() == CustomVehicles::GIMMICK_EXCLUSIVE) {
+        this->transitionPending = true;
+        const PageId nextPage = IsBattle() ? PAGE_BATTLE_CUP_SELECT : PAGE_CUP_SELECT;
+        this->LoadNextPageWithDelayById(nextPage, 30.0f);
+        return;
     }
 }
 
@@ -201,15 +210,25 @@ bool PlaystyleSelect::AnyConfirmed() const {
 
 void PlaystyleSelect::UpdateStyleDisplay(u8 hud) {
     const u32 kartId = SectionMgr::sInstance->sectionParams->karts[hud];
-    if(kartId < 36 && playstyles[hud] < STYLE_COUNT) {
-        this->styleButtons[hud].SetMessage(UI::BMG_PLAYSTYLE_NAMES + kartId * 4 + playstyles[hud]);
+    if(kartId < 36 && CustomVehicles::playstyles[hud] < CustomVehicles::STYLE_COUNT) {
+        this->styleButtons[hud].SetMessage(CustomVehicles::BmgPlaystyleName(kartId, CustomVehicles::playstyles[hud]));
     }
 }
 
 void PlaystyleSelect::CycleStyle(u8 hud, int step) {
     if(this->transitionPending || this->confirmed[hud]) return;
-    u32 style = (playstyles[hud] + STYLE_COUNT + step) % STYLE_COUNT;
-    playstyles[hud] = static_cast<u8>(style);
+    const u8 gimmick = CustomVehicles::GetGimmickMode();
+    if(gimmick == CustomVehicles::GIMMICK_EXCLUSIVE) return; //locked to gimmick style, nothing to cycle
+    u32 style;
+    if(gimmick == CustomVehicles::GIMMICK_DISABLED) {
+        //cycle only among styles 0-3
+        const u32 mod = CustomVehicles::STYLE_COUNT - 1;
+        style = (CustomVehicles::playstyles[hud] + mod + step) % mod;
+        if(style >= 4) style = 0;
+    } else {
+        style = (CustomVehicles::playstyles[hud] + CustomVehicles::STYLE_COUNT + step) % CustomVehicles::STYLE_COUNT;
+    }
+    CustomVehicles::playstyles[hud] = static_cast<u8>(style);
     this->UpdateStyleDisplay(hud);
     Audio::RSARPlayer::PlaySoundById(step > 0 ? SOUND_ID_RIGHT_ARROW_PRESS : SOUND_ID_LEFT_ARROW_PRESS, 0, nullptr);
 }

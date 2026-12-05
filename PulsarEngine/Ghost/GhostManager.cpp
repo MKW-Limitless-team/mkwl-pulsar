@@ -127,7 +127,7 @@ void Mgr::Reset() {
     new(&this->expertGhost) Timer;
     delete[] this->files;
     this->files = nullptr;
-    for(int i = 0; i < 4; ++i) UI::ghostPlaystyles[i] = 0;
+    for(int i = 0; i < 4; ++i) CustomVehicles::ghostPlaystyles[i] = 0;
     Racedata* racedata = Racedata::sInstance;
     racedata->menusScenario.players[1].playerType = PLAYER_NONE;
     racedata->menusScenario.players[2].playerType = PLAYER_NONE;
@@ -209,7 +209,7 @@ void Mgr::LoadAllGhosts(u32 maxGhosts, bool isGhostRace) {
 
                 racedata->menusScenario.players[position + isGhostRace].playerType = PLAYER_GHOST;
                 SectionMgr::sInstance->sectionParams->playerMiis.LoadMii(position + isGhostRace, &dest.header.miiData);
-                UI::ghostPlaystyles[position + isGhostRace] = dest.header.unknown_5[0] & 3;
+                CustomVehicles::ghostPlaystyles[position + isGhostRace] = dest.header.unknown_5[0];
                 ++position;
             }
         }
@@ -227,7 +227,7 @@ bool Mgr::SaveGhost(const RKSYS::LicenseLdbEntry& entry, u32 ldbPosition, bool i
 
     bool gotTrophy = false;
     if(data.CreateRKG(buffer)) {
-        buffer.header.unknown_5[0] = UI::playstyles[0] & 3;
+        buffer.header.unknown_5[0] = CustomVehicles::playstyles[0];
         if(buffer.CompressTo(this->rkg)) {
             if(this->cb != nullptr) {
                 this->cb(buffer, IS_SAVING_GHOST, -1);
@@ -408,7 +408,7 @@ kmCall(0x8052f5e4, GhostHeaderGetCorrectRKG);
 void Mgr::LoadCorrectMainGhost(Pages::GhostManager& ghostManager, u8 r4) {
     Mgr* self = Mgr::sInstance;
     self->LoadGhost(*ghostManager.rkgPointer, self->GetGhostData(self->mainGhostIndex).padding);
-    UI::ghostPlaystyles[1] = ghostManager.rkgPointer->header.unknown_5[0] & 3;
+    CustomVehicles::ghostPlaystyles[1] = ghostManager.rkgPointer->header.unknown_5[0];
     if(ghostManager.state == SAVED_GHOST_RACE_FROM_MENU) ghostManager.state = STAFF_GHOST_RACE_FROM_MENU;
     //faking that it's a staff so it copies from the buffer and not savadatamanager
 }
@@ -429,7 +429,7 @@ kmCall(0x805e14f4, Mgr::ExtendSetupGhostRace);
 
 void Mgr::ExtendSetupGhostReplay(Pages::GhostManager& ghostManager, bool isStaffGhosts) {
     ghostManager.SetupGhostReplay(true);
-    UI::ghostPlaystyles[0] = ghostManager.rkgPointer->header.unknown_5[0] & 3;
+    CustomVehicles::ghostPlaystyles[0] = ghostManager.rkgPointer->header.unknown_5[0];
     Mgr::sInstance->LoadAllGhosts(3, false);
 }
 kmCall(0x805e144c, Mgr::ExtendSetupGhostReplay);

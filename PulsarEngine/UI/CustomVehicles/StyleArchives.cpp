@@ -5,12 +5,6 @@
 #include <include/c_string.h>
 
 namespace Pulsar {
-namespace UI {
-
-bool IsBattleMode(GameMode gamemode) {
-    return gamemode == MODE_BATTLE || gamemode == MODE_PUBLIC_BATTLE || gamemode == MODE_PRIVATE_BATTLE;
-}
-
 namespace CustomVehicles {
 
 extern "C" const char* VEHICLE_NAMES[VEHICLE_COUNT];
@@ -153,5 +147,4 @@ bool RewriteRaceArchivePath(char* path, u8 playerId, u32 capacity) {
 }
 
 }//namespace CustomVehicles
-}//namespace UI
 }//namespace Pulsar

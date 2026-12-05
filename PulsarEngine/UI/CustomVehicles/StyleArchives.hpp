@@ -4,7 +4,6 @@
 #include <UI/CustomVehicles/CustomVehicles.hpp>
 
 namespace Pulsar {
-namespace UI {
 namespace CustomVehicles {
 
 extern bool menuStylePreview;
@@ -22,7 +21,6 @@ bool RewriteRaceArchivePath(char* path, u8 playerId, u32 capacity);
 void NoteComboRandomisedStyle(u8 hud, u32 character, u8 style);
 
 }//namespace CustomVehicles
-}//namespace UI
 }//namespace Pulsar
 
 #endif

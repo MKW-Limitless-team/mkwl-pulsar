@@ -96,7 +96,9 @@ static void BeforeROOMSend(RKNet::PacketHolder<PulROOM>* packetHolder, PulROOM* 
             | koSetting << PULSAR_MODE_KO | koFinal << PULSAR_KOFINAL
             | (settings.GetSettingValue(Settings::SETTINGSTYPE_HOST, SETTINGHOST_ALLOW_MIIHEADS) ^ true) << PULSAR_MIIHEADS
             | settings.GetSettingValue(Settings::SETTINGSTYPE_HOST, SETTINGHOST_RADIO_HOSTWINS) << PULSAR_HAW
-            | isStartCT << PULSAR_STARTCTS;
+            | isStartCT << PULSAR_STARTCTS
+            | (settings.GetSettingValue(Settings::SETTINGSTYPE_HOST, SETTINGHOST_RADIO_GIMMICK) == HOSTSETTING_GIMMICK_ENABLED) << PULSAR_GIMMICK_ENABLED
+            | (settings.GetSettingValue(Settings::SETTINGSTYPE_HOST, SETTINGHOST_RADIO_GIMMICK) == HOSTSETTING_GIMMICK_EXCLUSIVE) << PULSAR_GIMMICK_EXCLUSIVE;
 
         u8 raceCount;
         if (koSetting == KOSETTING_ENABLED) raceCount = 0xFE;

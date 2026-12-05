@@ -36,7 +36,7 @@ Kart::Stats* ApplySpeedModifier(KartId kartId, CharacterId characterId) {
     asm(mr playerIdx, r28;);
 
     //playstyles: shift into the concatenated kartParam.bin tables (36 entries per playstyle), resolved via StyleForPlayer
-    const u8 style = UI::CustomVehicles::StyleForPlayer(static_cast<u8>(playerIdx));
+    const u8 style = CustomVehicles::StyleForPlayer(static_cast<u8>(playerIdx));
     if(style > 0) {
         kartId = static_cast<KartId>(kartId + 36 * style);
     }

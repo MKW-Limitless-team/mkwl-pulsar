@@ -17,7 +17,6 @@
 #include <runtimeWrite.hpp>
 
 namespace Pulsar {
-namespace UI {
 namespace CustomVehicles {
 
 //---- state and game types ----
@@ -82,9 +81,9 @@ static bool IsStyleSelectActive(const Page* top) {
 
 //local multiplayer picks styles on its own page
 static bool UsesPlaystyleSelectPage() {
-    const ExpSection* section = ExpSection::GetSection();
+    const UI::ExpSection* section = UI::ExpSection::GetSection();
     return section != nullptr
-        && section->pulPages[PULPAGE_PLAYSTYLESELECT - PULPAGE_INITIAL] != nullptr;
+        && section->pulPages[UI::PULPAGE_PLAYSTYLESELECT - UI::PULPAGE_INITIAL] != nullptr;
 }
 
 static bool IsSinglePlayerScreen(const SectionMgr& mgr) {
@@ -148,7 +147,7 @@ static KartSelectUi kartSelectUi = {STYLE_TOOLTIP_STALE, 0, 0};
 
 static void SetStyleLabel(Pages::Menu& page, u32 kart, u8 style) {
     if(page.bottomText == nullptr || kart >= VEHICLE_COUNT) return;
-    page.bottomText->SetMessage(BMG_PLAYSTYLE_NAMES + kart * STYLE_COUNT + style);
+    page.bottomText->SetMessage(BmgPlaystyleName(kart, style));
 }
 
 static void ProcessStyleInput(const SectionMgr& mgr, Page* top) {
@@ -157,13 +156,13 @@ static void ProcessStyleInput(const SectionMgr& mgr, Page* top) {
         return;
     }
 
-    const u32 kart = StatBars::GetHoveredVehicle(0, mgr.sectionParams->karts[0]);
+    const u32 kart = UI::StatBars::GetHoveredVehicle(0, mgr.sectionParams->karts[0]);
     const bool styleChanged = kartSelectUi.shownStyle != playstyles[0];
     if(kartSelectUi.shownKart != kart || styleChanged) {
         kartSelectUi.shownKart = kart;
         kartSelectUi.shownStyle = playstyles[0];
         SetStyleLabel(*reinterpret_cast<Pages::Menu*>(top), kart, playstyles[0]);
-        if(styleChanged) StatBars::RefreshGridBars(0, static_cast<KartId>(kart));
+        if(styleChanged) UI::StatBars::RefreshGridBars(0, static_cast<KartId>(kart));
     }
 
     Input::RealControllerHolder* holder = mgr.pad.padInfos[0].controllerHolder;
@@ -192,7 +191,18 @@ static void ProcessStyleInput(const SectionMgr& mgr, Page* top) {
     if(iconRebindPending) return;
 
     const u8 style = playstyles[0];
-    const u32 next = (style + STYLE_COUNT + step) % STYLE_COUNT;
+    const u8 gimmick = GetGimmickMode();
+    u32 next;
+    if(gimmick == GIMMICK_EXCLUSIVE) {
+        next = style; //locked to gimmick style
+    } else if(gimmick == GIMMICK_DISABLED) {
+        //cycle only among styles 0-3
+        const u32 mod = STYLE_COUNT - 1;
+        next = (style + mod + step) % mod;
+        if(next >= 4) next = 0; //defensive: never land on style 4
+    } else {
+        next = (style + STYLE_COUNT + step) % STYLE_COUNT;
+    }
     if(next == style) return;
 
     playstyles[0] = static_cast<u8>(next);
@@ -210,12 +220,12 @@ void NoteMenuStyleSelected(u8 hud) {
     if(hud >= 4) return;
     const s32 character = LoadedCharacter(hud);
     if(character < 0) return;
-    menuBoundStyle[hud] = BoundMenuStyle(static_cast<u32>(character), playstyles[hud] & 3);
+    menuBoundStyle[hud] = BoundMenuStyle(static_cast<u32>(character), playstyles[hud]);
 }
 
 void NoteComboRandomisedStyle(u8 hud, u32 character, u8 style) {
     if(hud >= 4 || character >= CHARACTER_COUNT) return;
-    playstyles[hud] = style & 3;
+    playstyles[hud] = style;
     menuBoundStyle[hud] = BoundMenuStyle(character, playstyles[hud]);
 }
 
@@ -281,7 +291,7 @@ static bool StartsWith(const char* path, const char* prefix) {
 static void MenuArchivePathHook(char* path, u8 hud) {
     if(!StartsWith(path, "Scene/Model/Kart/")) return;
     if(MenuPathIsBattle(path)) return;
-    const u8 style = menuBoundStyle[hud] & 3;
+    const u8 style = menuBoundStyle[hud];
     if(style == 0 || !CustomArchivesEnabled()) return;
     u32 character = 0;
     if(!MenuPathCharacter(path, character) || !CharacterStyleArchiveExists(character, style)) return;
@@ -401,7 +411,7 @@ static void ProcessMenuRebindRequests() {
     if(renderer == nullptr || driver == nullptr || modelMgr == nullptr || modelMgr->kartModels == nullptr) return;
     const s32 character = LoadedCharacter(0);
     if(character < 0) return;
-    const u8 loadStyle = BoundMenuStyle(static_cast<u32>(character), playstyles[0] & 3);
+    const u8 loadStyle = BoundMenuStyle(static_cast<u32>(character), playstyles[0]);
     if(loadStyle == menuBoundStyle[0] || iconRebindPending) return;
 
     //the reload frees the archive heap on the task thread, taking the on-kart transformator with it
@@ -431,7 +441,7 @@ bool RequestMenuStyleReload(u8 hud) {
     if(renderer == nullptr || driver == nullptr || modelMgr == nullptr || modelMgr->kartModels == nullptr) return false;
     const s32 character = LoadedCharacter(hud);
     if(character < 0) return false;
-    const u8 loadStyle = BoundMenuStyle(static_cast<u32>(character), playstyles[hud] & 3);
+    const u8 loadStyle = BoundMenuStyle(static_cast<u32>(character), playstyles[hud]);
     if(loadStyle == menuBoundStyle[hud]) return false;
 
     ModelTransformator* onKartTransformator = driver->onKartTransformator;
@@ -461,8 +471,6 @@ void MenuStyleUpdate() {
     ProcessMenuRebindRequests();
 }
 
-}//namespace CustomVehicles
-
 //polls the style input just before the menu pipeline runs
 void MenuSceneUpdateHook(SectionMgr& mgr) {
     CustomVehicles::MenuStyleUpdate();
@@ -471,5 +479,5 @@ void MenuSceneUpdateHook(SectionMgr& mgr) {
 kmCall(0x805552e8, MenuSceneUpdateHook);
 kmCall(0x80553b30, MenuSceneUpdateHook);
 
-}//namespace UI
+}//namespace CustomVehicles
 }//namespace Pulsar

@@ -127,6 +127,8 @@ void System::UpdateContext() {
     bool isKOFinal = settings.GetSettingValue(Settings::SETTINGSTYPE_KO, SETTINGKO_FINAL) == KOSETTING_FINAL_ALWAYS;
     bool isOTT = false;
     bool isMiiHeads = settings.GetSettingValue(Settings::SETTINGSTYPE_RACE, SETTINGRACE_RADIO_MII);
+    bool isGimmickEnabled = false;
+    bool isGimmickExclusive = false;
 
     const RKNet::Controller* controller = RKNet::Controller::sInstance;
     const GameMode mode = racedataSettings.gamemode;
@@ -173,6 +175,8 @@ void System::UpdateContext() {
                 isOTT = newContext & (1 << PULSAR_MODE_OTT);
                 isMiiHeads = newContext & (1 << PULSAR_MIIHEADS);
                 isStartCT = newContext & (1 << PULSAR_STARTCTS);
+                isGimmickEnabled = newContext & (1 << PULSAR_GIMMICK_ENABLED);
+                isGimmickExclusive = newContext & (1 << PULSAR_GIMMICK_EXCLUSIVE);
                 if(isOTT) {
                     isUMTs &= newContext & (1 << PULSAR_UMTS);
                     isFeather &= newContext & (1 << PULSAR_FEATHER);
@@ -196,6 +200,7 @@ void System::UpdateContext() {
         context |= (is200 << PULSAR_200) | (isLegacy200 << PULSAR_LEGACY_200_MAX_SPEED) | (isFeather << PULSAR_FEATHER) | (isUMTs << PULSAR_UMTS) | (isMegaTC << PULSAR_MEGATC) | (isOTT << PULSAR_MODE_OTT) | (isKO << PULSAR_MODE_KO);
     }
     context |= (isStartCT << PULSAR_STARTCTS);
+    context |= (isGimmickEnabled << PULSAR_GIMMICK_ENABLED) | (isGimmickExclusive << PULSAR_GIMMICK_EXCLUSIVE);
     this->context = context;
 
     // Force HAW context to be false to disable HAW system
