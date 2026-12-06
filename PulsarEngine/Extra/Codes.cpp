@@ -4,33 +4,27 @@
 #include <PulsarSystem.hpp>
 
 namespace Pulsar {
-    // Points Distribution Modifier [Gaberboo]
-    static const u8 customPointsRoom[12][12] = {
-        {15, 13, 11,  9,  8,  7,  6,  5,  4,  3,  2,  1},
-        {15, 13, 11,  9,  8,  7,  6,  5,  4,  3,  2,  1},
-        {15, 13, 11,  9,  8,  7,  6,  5,  4,  3,  2,  1},
-        {15, 13, 11,  9,  8,  7,  6,  5,  4,  3,  2,  1},
-        {15, 13, 11,  9,  8,  7,  6,  5,  4,  3,  2,  1},
-        {15, 13, 11,  9,  8,  7,  6,  5,  4,  3,  2,  1},
-        {15, 13, 11,  9,  8,  7,  6,  5,  4,  3,  2,  1},
-        {15, 13, 11,  9,  8,  7,  6,  5,  4,  3,  2,  1},
-        {15, 13, 11,  9,  8,  7,  6,  5,  4,  3,  2,  1},
-        {15, 13, 11,  9,  8,  7,  6,  5,  4,  3,  2,  1},
-        {15, 13, 11,  9,  8,  7,  6,  5,  4,  3,  2,  1},
-        {15, 13, 11,  9,  8,  7,  6,  5,  4,  3,  2,  1}
-    };
 
-    kmOnLoadDefCpp() {
-        memcpy((void*)Racedata::pointsRoom, customPointsRoom, sizeof(customPointsRoom));
-        return 0;
+    // Custom Points Distribution [Lanny]
+    const u8 vsPoints[12] = {15, 13, 11, 9, 8, 7, 6, 5, 4, 3, 2, 1};
+
+    static const u8* GetPointsRow(u32 unused, const u8 (*gameTable)[12]) {
+        const RacedataScenario& scenario = Racedata::sInstance->racesScenario;
+        switch (scenario.settings.gamemode) {
+            case MODE_VS_RACE:
+            case MODE_PRIVATE_VS:
+                return vsPoints;
+            default:
+                return gameTable[scenario.playerCount - 1];
+        }
     }
+    kmWrite32(0x8052e990, 0x3a200000);  // li r17, 0: start at the first player
+    kmCall(0x8052e9ac, GetPointsRow);
+    kmWrite32(0x8052e9b0, 0x7c741b78);  // mr r20, r3: store the row
 
     // Instant Voting Roulette Decide [Ro] https://mariokartwii.com/showthread.php?tid=2123
     kmWrite32(0x80643BC4, 0x60000000);
     kmWrite32(0x80643C2C, 0x60000000);
-
-    // No item drop in TT/OTT [Ro] https://mariokartwii.com/showthread.php?tid=2316 (TODO: investigate why it blocks items from VS as well)
-    // kmWrite32(0x80790C48, 0x38600001);
 
     // Item Damage Type Modifier [CLF78, Skullface, Supastarrio] https://mariokartwii.com/showthread.php?tid=1638
     kmWrite32(0x80573188, 0x38600000); // Banana
