@@ -173,4 +173,26 @@ namespace Pulsar {
         }
     }
     RaceLoadHook shouldDisableNametagsHook (shouldDisableNametags);
+
+    // "Values Not Reset" Fix - Minimap Icons [B_squo] https://mariokartwii.com/showthread.php?tid=2595
+    extern "C" f32 unfocusedScale;
+    extern "C" f32 unfocusedShadowScale;
+    asmFunc ResetMinimapIconScales() {
+        ASM(
+            nofralloc;
+                lis r0, 0x3F19;    // Default value is 0.6
+                ori r0, r0, 0x999A;
+                lis r4, unfocusedScale@ha;
+                stw r0, unfocusedScale@l(r4);
+
+                lis r0, 0x3F26;    // Default value is 0.64999998
+                ori r0, r0, 0x6666;
+                lis r4, unfocusedShadowScale@ha;
+                stw r0, unfocusedShadowScale@l(r4);
+            blr;
+        )
+    }
+    kmBranch(0x807ea2a8, ResetMinimapIconScales);
+    kmPatchExitPoint(ResetMinimapIconScales, 0x807ea2ac);
+
 } // namespace Pulsar
