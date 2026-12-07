@@ -10,7 +10,7 @@ namespace Settings {
 
 class Params {
 public:
-    static const int pulsarPageCount = 6;
+    static const int pulsarPageCount = 7;
     static const int userPageCount = 0;
     static const int pageCount = pulsarPageCount + userPageCount;
 
@@ -29,6 +29,7 @@ public:
 enum Type {
     SETTINGSTYPE_MENU,
     SETTINGSTYPE_RACE,
+    SETTINGSTYPE_RACE2,
     SETTINGSTYPE_HOST,
     SETTINGSTYPE_OTT,
     SETTINGSTYPE_KO,
@@ -91,6 +92,17 @@ enum ThemeSettings {
     SETTINGTHEME_RADIO_CUSTOMTEXTURES = 3,
     SETTINGTHEME_SCROLL_COLOUR1 = 1 + 6,
     SETTINGTHEME_SCROLL_COLOUR2 = 0 + 6,
+};
+
+//RACE 2 SETTINGS
+enum Race2Settings {
+    SETTINGRACE2_RADIO_NAMETAGS = 0,
+};
+
+enum Race2SettingNametags {
+    RACE2SETTING_NAMETAGS_ENABLED = 0x0,
+    RACE2SETTING_NAMETAGS_DISABLED = 0x1,
+    RACE2SETTING_NAMETAGS_TTDISABLED = 0x2
 };
 
 //THEME SETTINGS

@@ -180,7 +180,7 @@ enum BMG {
 
     //playstyle names and vehicle info: id = BMG_VEHICLE_STYLE_BASE + (kartId + style * VEHICLE_COUNT) * 0x10 + Y
     //Y = 0: Vehicle Name, Y = 1: Style Name, Y = 2: Author Name, Y = 3: Information
-    BMG_VEHICLE_STYLE_BASE = 0x9000,
+    BMG_VEHICLE_STYLE_BASE = 0x10000,
 
     //froom
     BMG_PLAY_OTT = 0x2914,

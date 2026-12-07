@@ -2,6 +2,8 @@
 #include <MarioKartWii/Race/RaceData.hpp>
 #include <MarioKartWii/Race/Raceinfo/Raceinfo.hpp>
 #include <PulsarSystem.hpp>
+#include <Settings/Settings.hpp>
+#include <runtimeWrite.hpp>
 
 namespace Pulsar {
 
@@ -152,4 +154,23 @@ namespace Pulsar {
         return System::sInstance->IsContext(PULSAR_MODE_OTT) || isTT;
     }
     kmBranch(0x80790e24, fixOTTItemDrop);
-}
+
+    // Nametag Size Modifier [Luis] https://mariokartwii.com/showthread.php?tid=88
+
+    kmRuntimeUse(0x808a9d3c);
+
+    void shouldDisableNametags() {
+        f32* nametagSize = reinterpret_cast<f32*>(kmRuntimeAddr(0x808a9d3c));
+        u8 nametagSetting = Settings::Mgr::Get().GetSettingValue(Settings::SETTINGSTYPE_RACE2, SETTINGRACE2_RADIO_NAMETAGS);
+        u32 currentSectionId = SectionMgr::sInstance->curSection->sectionId;
+
+        if(nametagSetting == RACE2SETTING_NAMETAGS_ENABLED){
+            *nametagSize = 1.0f;
+        } else if(nametagSetting == RACE2SETTING_NAMETAGS_DISABLED){
+            *nametagSize = 0.0f; 
+        } else if(nametagSetting == RACE2SETTING_NAMETAGS_TTDISABLED){
+            *nametagSize = currentSectionId == SECTION_TT ? 0.0f : 1.0f;
+        }
+    }
+    RaceLoadHook shouldDisableNametagsHook (shouldDisableNametags);
+} // namespace Pulsar
