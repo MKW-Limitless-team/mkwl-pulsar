@@ -16,7 +16,7 @@ u8 Params::scrollerCount[Params::pageCount] ={ 1, 1, 0, 1, 0, 2, 2 }; //menu, ra
 u8 Params::buttonsPerPagePerRow[Params::pageCount][Params::maxRadioCount] = //first row is PulsarSettingsType, 2nd is rowIdx of radio
 {
     { 2, 2, 3, 2, 4, 0 }, //Menu
-    { 2, 2, 2, 2, 3, 0 }, //Race
+    { 2, 3, 2, 2, 3, 0 }, //Race
     { 3, 0, 0, 0, 0, 0 }, //Race 2
     { 2, 4, 2, 3, 0, 0 }, //Host
     { 3, 3, 2, 2, 0, 0 }, //OTT

@@ -199,6 +199,7 @@
   4011	= Enabled
   4020	= Disabled
   4021	= Enabled
+  4022   = MK Tour
   4030	= Disabled
   4031	= Enabled
   4040	= Disabled
@@ -211,6 +212,7 @@
   4101	= Mii Heads will show on the minimap.
   4200	= Track music will normally transition to the fast lap file.
   4201	= Track music will speedup without a transition on final lap.
+  4202   = Track music will speedup similar to how it does in Mario Kart Tour.
   4300	= Player names will fade at the usual distance.
   4301	= Player names will be visible from very far.
   4400	= Blue shells will behave normally.

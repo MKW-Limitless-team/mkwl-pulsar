@@ -31,13 +31,14 @@ static void MusicSpeedup(Audio::RaceRSARPlayer* rsarSoundPlayer, u32 jingle, u8 
         register Audio::KartActor* kartActor;
         asm(mr kartActor, r29;);
         snd::detail::BasicSound& sound =  kartActor->soundArchivePlayer->soundPlayerArray[0].soundList.GetFront();
-        if(isSpeedUp == RACESETTING_SPEEDUP_ENABLED || sound.soundId == SOUND_ID_GALAXY_COLOSSEUM) {
+        const bool isMKTour = isSpeedUp == RACESETTING_SPEEDUP_MKTOUR;
+        if(isSpeedUp == RACESETTING_SPEEDUP_ENABLED || isMKTour || sound.soundId == SOUND_ID_GALAXY_COLOSSEUM) {
             const Raceinfo* raceInfo = Raceinfo::sInstance;
             const Timer& raceTimer = raceInfo->timerMgr->timers[0];
             const Timer& playerTimer = raceInfo->players[raceDataSettings.hudPlayerIds[hudSlotId]]->lapSplits[maxLap - 2];
             const Timer difference = CtrlRaceGhostDiffTime::SubtractTimers(raceTimer, playerTimer);
             if(difference.minutes < 1 && difference.seconds < 5) {
-                sound.ambientParam.pitch += 0.0002f;
+                sound.ambientParam.pitch += isMKTour ? 0.0008664f : 0.0002f;
             }
             if(maxLap != curLap) rsarSoundPlayer->PlaySound(SOUND_ID_FINAL_LAP, hudSlotId);
         }
