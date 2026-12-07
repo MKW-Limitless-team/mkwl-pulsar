@@ -129,9 +129,12 @@ void Mgr::Reset() {
     this->files = nullptr;
     for(int i = 0; i < 4; ++i) CustomVehicles::ghostPlaystyles[i] = 0;
     Racedata* racedata = Racedata::sInstance;
-    racedata->menusScenario.players[1].playerType = PLAYER_NONE;
-    racedata->menusScenario.players[2].playerType = PLAYER_NONE;
-    racedata->menusScenario.players[3].playerType = PLAYER_NONE;
+    //ghost slots in TT, but CPU seats in a VS/BT roster: only leftover ghosts are cleared
+    for(int i = 1; i < 4; ++i) {
+        if(racedata->menusScenario.players[i].playerType == PLAYER_GHOST) {
+            racedata->menusScenario.players[i].playerType = PLAYER_NONE;
+        }
+    }
 }
 
 void Mgr::SaveLeaderboard() {

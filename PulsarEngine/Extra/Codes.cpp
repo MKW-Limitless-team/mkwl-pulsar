@@ -195,4 +195,72 @@ namespace Pulsar {
     kmBranch(0x807ea2a8, ResetMinimapIconScales);
     kmPatchExitPoint(ResetMinimapIconScales, 0x807ea2ac);
 
+    // Enhanced Race/Battle Pause Menu (TT Pause in VS/BT) [Ro] https://mariokartwii.com/showthread.php?tid=2533
+    kmWrite32(0x8062C658, 0x38800019);  // create TT pause page in VS
+    kmWrite32(0x8062C79C, 0x38800019);  // create TT pause page in BT
+    kmWrite32(0x8062C8E0, 0x38800019);
+    kmWrite32(0x80633970, 0x38600019);  // return TT pause page id (battle HUD)
+    kmWrite32(0x80633A98, 0x38600019);  // return TT pause page id (VS HUD)
+    kmWrite32(0x8083D618, 0x60000000);  // changing char no longer forces gamemode to TT
+    kmWrite32(0x80858E38, 0x48000040);  // skip pause controller images
+    kmWrite32(0x80859068, 0x48000808);  // skip pause controller images
+
+    extern "C" SectionMgr* sInstance__10SectionMgr;
+
+    asmFunc RedirectPauseMenuSections() {
+        ASM(
+            nofralloc;
+            lis r6, sInstance__10SectionMgr@ha;
+            lwz r3, sInstance__10SectionMgr@l(r6);
+            lis r12, sInstance__8Racedata@ha;
+            lwz r12, sInstance__8Racedata@l(r12);
+            lwz r0, 0x1760(r12);        // menusScenario.settings.gamemode
+            cmpwi r0, 2;                // MODE_TIME_TRIAL
+            beq RedirectPauseMenuSections_End;
+            cmpwi r4, 0x49;             // SECTION_SINGLE_P_TT_CHANGE_CHARA
+            beq RedirectPauseMenuSections_DecRaceNum;
+            cmpwi r4, 0x4A;             // SECTION_SINGLE_P_TT_CHANGE_COURSE
+            bne RedirectPauseMenuSections_End;
+            li r4, 0x4B;                // SECTION_SINGLE_P_VS_NEXT_RACE
+            cmpwi r0, 1;                // MODE_VS_RACE
+            beq RedirectPauseMenuSections_DecRaceNum;
+            li r4, 0x4C;                // SECTION_SINGLE_P_BT_NEXT_BATTLE
+        RedirectPauseMenuSections_DecRaceNum:
+            lwz r6, 0x98(r3);           // SectionMgr::sectionParams
+            lwz r31, 0x60(r6);          // vsRaceNumber
+            subi r31, r31, 1;
+            stw r31, 0x60(r6);
+            li r31, 5;
+            stw r31, 0x1764(r12);       // menusScenario.settings.gametype
+        RedirectPauseMenuSections_End:
+            mr r31, r5;
+            blr;
+        )
+    }
+    kmBranch(0x806024D8, RedirectPauseMenuSections);
+    kmPatchExitPoint(RedirectPauseMenuSections, 0x806024DC);
+
+    asmFunc FixPauseMenuBackModel() {
+        ASM(
+            nofralloc;
+            li r4, 0;                   // original instruction: stop watch model
+            lis r5, sInstance__8Racedata@ha;
+            lwz r5, sInstance__8Racedata@l(r5);
+            lwz r0, 0x1760(r5);
+            cmpwi r0, 2;                // MODE_TIME_TRIAL
+            beq FixPauseMenuBackModel_End;
+            lbz r5, 0x34(r3);           // non-zero = not loading from pause
+            cmpwi r5, 0;
+            bne FixPauseMenuBackModel_End;
+            li r4, 2;                   // VS: flag model
+            cmpwi r0, 1;
+            beq FixPauseMenuBackModel_End;
+            li r4, 3;                   // BT: balloon model
+        FixPauseMenuBackModel_End:
+            blr;
+        )
+    }
+    kmBranch(0x8084FAC4, FixPauseMenuBackModel);
+    kmPatchExitPoint(FixPauseMenuBackModel, 0x8084FAC8);
+
 } // namespace Pulsar
