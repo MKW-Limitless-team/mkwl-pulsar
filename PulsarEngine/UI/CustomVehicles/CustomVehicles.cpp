@@ -58,6 +58,16 @@ u8 GetGimmickMode() {
             if(cpuPlaystyles[i] == STYLE_COUNT - 1) cpuPlaystyles[i] = 0;
         }
     }
+    //Force every player to the gimmick style when entering exclusive mode
+    if(mode == GIMMICK_EXCLUSIVE && lastGimmickMode != GIMMICK_EXCLUSIVE) {
+        for(u8 i = 0; i < 4; ++i) {
+            playstyles[i] = STYLE_COUNT - 1;
+            ghostPlaystyles[i] = STYLE_COUNT - 1;
+        }
+        for(u8 i = 0; i < 12; ++i) {
+            cpuPlaystyles[i] = STYLE_COUNT - 1;
+        }
+    }
     lastGimmickMode = mode;
     return mode;
 }

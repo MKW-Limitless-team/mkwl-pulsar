@@ -76,10 +76,17 @@ void PlaystyleSelect::OnInit() {
 void PlaystyleSelect::OnActivate() {
     MenuInteractable::OnActivate();
 
+    //Exclusive gimmick mode locks every player to style 4, so there is no choice to make.
+    const u8 gimmick = CustomVehicles::GetGimmickMode();
+    const bool gimmickExclusive = gimmick == CustomVehicles::GIMMICK_EXCLUSIVE;
+
     this->transitionPending = false;
     this->backButton.isHidden = false;
     for(u8 hud = 0; hud < this->playerCount; ++hud) {
         this->confirmed[hud] = false;
+        if(gimmickExclusive) {
+            CustomVehicles::playstyles[hud] = CustomVehicles::STYLE_COUNT - 1;
+        }
         this->UpdateStyleDisplay(hud);
         this->arrows[hud].rightArrow.Toggle(true);
         this->arrows[hud].leftArrow.Toggle(true);
@@ -87,8 +94,7 @@ void PlaystyleSelect::OnActivate() {
         this->styleButtons[hud].HandleDeselect(hud, 0);
     }
 
-    //Exclusive gimmick mode locks every player to style 4, so there is no choice to make.
-    if(CustomVehicles::GetGimmickMode() == CustomVehicles::GIMMICK_EXCLUSIVE) {
+    if(gimmickExclusive) {
         this->transitionPending = true;
         const PageId nextPage = IsBattle() ? PAGE_BATTLE_CUP_SELECT : PAGE_CUP_SELECT;
         this->LoadNextPageWithDelayById(nextPage, 30.0f);
