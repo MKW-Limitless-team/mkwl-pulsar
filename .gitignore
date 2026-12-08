@@ -67,4 +67,6 @@ AGENTS.md
 SKILL.md
 *.lnk
 
-temp_bmg_work/
+Tools/
+mkw-pal.c
+mkw-pal.asm
