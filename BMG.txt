@@ -231,14 +231,21 @@
   4803   = The speedometer will have a three digits fractional part.
 
   5000   = Nametags
+  5001   = Simplified Controls
 
   5010   = Enabled
   5011   = Disabled
   5012   = TT Disabled
+  5020   = Off
+  5021   = Non-Exclusive
+  5022   = Exclusive
 
   5100   = Always show nametags.
   5101   = Never show nametags.
   5102   = Hide nametags in Time Trial mode.
+  5200   = Use the default controls to trick or wheelie.
+  5201   = Use Y (GCN) or ZL (CC/CCP) to trick or wheelie.
+  5202   = Use Y (GCN) or ZL (CC/CCP) only to trick or wheelie.
 
   6000   = Host Always Wins
   6001	= CC
