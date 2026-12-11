@@ -263,4 +263,31 @@ namespace Pulsar {
     kmBranch(0x8084FAC4, FixPauseMenuBackModel);
     kmPatchExitPoint(FixPauseMenuBackModel, 0x8084FAC8);
 
+    // Trick Priority Fix [psq_lx]
+    asmFunc FixTrickPriority() {
+        ASM(
+            nofralloc;
+            lfs f1, 0x14 (r3);
+            lfsx f2, r7, r0;
+            lfs f3, 0x18 (r3);
+            lfsx f4, r6, r0;
+            lfs f5, 0x20 (r3);
+            fcmpu cr5, f0, f1;
+            fcmpu cr6, f2, f3;
+            fcmpu cr7, f4, f5;
+            ble cr5, one;
+            stfs f0, 0x14 (r3);
+        one:
+            ble cr6, two;
+            stfs f2, 0x18 (r3);
+        two:
+            ble cr7, three;
+            stfs f4, 0x20 (r3);
+        three:
+            blr;
+        )
+    }
+    kmBranch(0x80588eb0, FixTrickPriority);
+    kmPatchExitPoint(FixTrickPriority, 0x80588ec4);
+
 } // namespace Pulsar
