@@ -270,6 +270,7 @@ static const u32 BMG_BUTTON_WHEEL   = 0x8A00;
 static const u32 BMG_BUTTON_NUNCHUK = 0x8A01;
 static const u32 BMG_BUTTON_CLASSIC = 0x8A02;
 static const u32 BMG_BUTTON_GCN     = 0x8A03;
+static const u32 BMG_STYLE_PROMPT_BASE = 0x8A10;
 
 static ControllerType GetControllerType(u8 hud) {
     SectionMgr* mgr = SectionMgr::sInstance;
@@ -292,6 +293,11 @@ static u32 ControllerToBmgId(ControllerType type) {
     }
 }
 
+u32 StyleChangePromptBmg(u8 hud, u32 side) {
+    // Change BMG ID based on side and controller type.
+    return BMG_STYLE_PROMPT_BASE + static_cast<u32>(GetControllerType(hud)) * 2 + side;
+}
+
 static void UpdateButtonPrompt(CtrlMenuMachineGraph* graph, u8 hud) {
     if(IsMultiplayerPage(graph)) return;
     MachineAbility* abArray = graph->abilityArray;
@@ -299,12 +305,6 @@ static void UpdateButtonPrompt(CtrlMenuMachineGraph* graph, u8 hud) {
 
     nw4r::lyt::Pane* promptPane = abArray[0].layout.GetPaneByName(BUTTON_PROMPT_PANE);
     if(promptPane == nullptr) return;
-
-    //Exclusive gimmick mode locks every player to style 4, so hide the L/R style-change prompt
-    if(CustomVehicles::GetGimmickMode() == CustomVehicles::GIMMICK_EXCLUSIVE) {
-        promptPane->flag &= ~PANE_FLAG_VISIBLE;
-        return;
-    }
 
     promptPane->flag |= PANE_FLAG_VISIBLE;
 

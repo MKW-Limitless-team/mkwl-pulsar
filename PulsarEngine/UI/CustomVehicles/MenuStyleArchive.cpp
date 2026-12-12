@@ -1,4 +1,6 @@
 #include <UI/CustomVehicles/StyleArchives.hpp>
+#include <UI/CustomVehicles/MenuStyleMessage.hpp>
+#include <UI/CustomVehicles/VehicleNames.hpp>
 #include <UI/UI.hpp>
 #include <UI/PlaystyleStatBars.hpp>
 #include <PulsarSystem.hpp>
@@ -162,6 +164,7 @@ static void ProcessStyleInput(const SectionMgr& mgr, Page* top) {
         kartSelectUi.shownKart = kart;
         kartSelectUi.shownStyle = playstyles[0];
         SetStyleLabel(*reinterpret_cast<Pages::Menu*>(top), kart, playstyles[0]);
+        RefreshVehicleNamePlate(static_cast<LayoutUIControl*>(top->controlGroup.GetControl(0)), kart, playstyles[0]);
         if(styleChanged) UI::StatBars::RefreshGridBars(0, static_cast<KartId>(kart));
     }
 
@@ -469,6 +472,7 @@ void MenuStyleUpdate() {
     if(top == nullptr) return;
     ProcessStyleInput(*mgr, top);
     ProcessMenuRebindRequests();
+    MenuStyleMessageUpdate();
 }
 
 //polls the style input just before the menu pipeline runs
