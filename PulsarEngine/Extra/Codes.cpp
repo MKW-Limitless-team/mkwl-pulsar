@@ -290,4 +290,70 @@ namespace Pulsar {
     kmBranch(0x80588eb0, FixBoostPriority);
     kmPatchExitPoint(FixBoostPriority, 0x80588ec4);
 
+    // Can Open Friend Room Without Any Friends Added [Ro] https://mariokartwii.com/showthread.php?tid=2571
+    kmWrite32(0x8064d364, 0x38600001);
+
+    // Show Item Boxes on Minimap [Ro] https://mariokartwii.com/showthread.php?tid=2469
+    asmFunc ShowItemBoxesOnMinimap() {
+        ASM(
+            nofralloc;
+            lhz r8, 2 (r7);
+            lbz r11, 0xF (r7);
+
+            cmpwi r5, 0x65;
+            beq setObjectColor;
+            cmpwi r5, 0x76;
+            beq setObjectColor;
+            cmpwi r5, 0xC9;
+            beq setObjectColor;
+            cmpwi r5, 0xD4;
+            beq setObjectColor;
+            cmpwi r5, 0xD5;
+            beq setObjectColor;
+            cmpwi r5, 0xEE;
+            beq setObjectColor;
+            b end;
+
+        setObjectColor:
+            li r11, 7;
+
+        setObjectSame:
+            mr r5, r8;
+
+        end:
+            blr;
+        )
+    }
+    kmWrite8(0x8088bff7, 0x01);
+    kmBranch(0x8088c128, ShowItemBoxesOnMinimap);
+    kmPatchExitPoint(ShowItemBoxesOnMinimap, 0x8088c130);
+    kmWrite32(0x8088c1a0, 0x7D655B78);
+
+    // MKDS Star Character Animation [Ro] https://mariokartwii.com/showthread.php?tid=2288
+    asmFunc MKDSStarCharacterAnimation() {
+        ASM(
+            nofralloc;
+            lhz r0, 0xF6 (r31);
+
+            lwz r12, 0 (r31);
+            lwz r12, 4 (r12);
+            lwz r12, 8 (r12);
+            andis. r12, r12, 0x8000;
+            beq end;
+
+            li r0, 0x8;
+            sth r0, 0xF6 (r31);
+
+        end:
+            blr;
+        )
+    }
+    kmBranch(0x807CD2DC, MKDSStarCharacterAnimation);
+    kmPatchExitPoint(MKDSStarCharacterAnimation, 0x807CD2E0);
+
+    // Always Show Timer on Vote Screen [Chadderz] https://mariokartwii.com/showthread.php?tid=2356
+    kmWrite32(0x80650254, 0x60000000);
+
+    // Disable CPU Rubberbanding Effect [B_squo] https://mariokartwii.com/showthread.php?tid=2217
+    kmWrite32(0x805754A4, 0x38600000);
 } // namespace Pulsar
