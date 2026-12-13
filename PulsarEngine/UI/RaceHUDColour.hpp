@@ -26,17 +26,6 @@ public:
     static bool IsSplitscreen();
 
     static void ApplyRaceHUDColours();
-    static void WriteThemeToFuchiTable();
-
-    static void WriteFuchiTableColours(u32 startColour, u32 endColour);
-
-    static void UpdateFuchiTableForPlayerMode();
-
-    static void SetPaneGradientKeepAlpha(nw4r::lyt::Pane* pane, u32 startColour, u32 endColour, Direction direction);
-
-    static void SetMaterialWhiteRegs(nw4r::lyt::Pane* pane);
-
-    static void ApplyMenuThemeColours();
 
 };
 

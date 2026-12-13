@@ -283,7 +283,6 @@ void SettingsPanel::SaveSettings(bool writeFile) {
         }
     }
     settings->Update();
-    RaceHUDColour::WriteThemeToFuchiTable();
 }
 
 void SettingsPanel::OnBackPress(u32 hudSlotId) {
