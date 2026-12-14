@@ -4,6 +4,9 @@
 #include <MarioKartWii/UI/Section/SectionMgr.hpp>
 #include <MarioKartWii/Race/RaceData.hpp>
 #include <MarioKartWii/System/Identifiers.hpp>
+#include <IO/SzsFileReader.hpp>
+#include <core/RK/RKSystem.hpp>
+#include <core/egg/mem/ExpHeap.hpp>
 
 namespace Pulsar {
 namespace UI {
@@ -66,7 +69,7 @@ static const u32 COLOR_LOSS_RIGHT = 0xFF0000FF;
 static const u32 COLOR_GAIN_LEFT  = 0x00FF88FF;
 static const u32 COLOR_GAIN_RIGHT = 0x00FF11FF;
 
-static const char* KART_PARAM_PATH = "/Pulsar/UI/playstyle_kartparam.bin";
+static const char* KART_PARAM_PATH = "/CommonAssets.szs";
 static const u32 ENTRY_SIZE = 396;
 //one block of VEHICLE_COUNT entries per style, indexed as kart + VEHICLE_COUNT * style
 static const u8* kartParamEntries = nullptr;
@@ -381,21 +384,12 @@ void GraphUpdateHook(CtrlMenuMachineGraph* graph, CharacterId character, KartId 
 
     if(kartParamEntries == nullptr && !kartParamLoadAttempted) {
         kartParamLoadAttempted = true;
-        DVD::FileInfo info;
-        if(DVD::Open(KART_PARAM_PATH, &info)) {
-            const s32 size = static_cast<s32>(info.length);
-            DVD::Close(&info);
-            const s32 readSize = (size + 31) & ~31;
-            static u8 fileBuffer[CustomVehicles::VEHICLE_COUNT * CustomVehicles::STYLE_COUNT * ENTRY_SIZE + 4 + 64];
-            u8* alignedBuf = reinterpret_cast<u8*>(
-                (reinterpret_cast<u32>(fileBuffer) + 31) & ~31u);
-            //+32: the aligned buffer starts up to 31 bytes in, so reserve that head drift
-            if(size > 0 && static_cast<u32>(readSize) + 32 <= sizeof(fileBuffer)
-                && DVD::Open(KART_PARAM_PATH, &info)) {
-                DVD::ReadPrio(&info, alignedBuf, readSize, 0, 2);
-                DVD::Close(&info);
-                kartParamEntries = alignedBuf + 4;
-            }
+        static u8 fileBuffer[CustomVehicles::VEHICLE_COUNT * CustomVehicles::STYLE_COUNT * ENTRY_SIZE + 4 + 64];
+        u8* alignedBuf = reinterpret_cast<u8*>((reinterpret_cast<u32>(fileBuffer) + 31) & ~31u);
+        //+32: the aligned buffer starts up to 31 bytes in, so reserve that head drift
+        const u32 destCapacity = static_cast<u32>(sizeof(fileBuffer) - (alignedBuf - fileBuffer));
+        if(SzsReader::ReadMember(KART_PARAM_PATH, "kartParam.bin", RKSystem::mInstance.EGGSystem, alignedBuf, destCapacity)) {
+            kartParamEntries = alignedBuf + 4; //skip 4-byte entryCount header
         }
     }
     if(kartParamEntries == nullptr) return;
