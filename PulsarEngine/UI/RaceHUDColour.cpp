@@ -1,6 +1,9 @@
 #include <UI/RaceHUDColour.hpp>
 #include <UI/UI.hpp>
 #include <MarioKartWii/UI/Section/SectionMgr.hpp>
+#include <MarioKartWii/UI/Ctrl/CtrlRace/CtrlRaceBase.hpp>
+#include <MarioKartWii/Race/RaceInfo/RaceInfo.hpp>
+#include <MarioKartWii/Race/Racedata.hpp>
 
 namespace Pulsar
 {
@@ -11,6 +14,7 @@ namespace Pulsar
         static const char *paneNames[] = {
             // Original Race HUD panes
             "race_null",
+            "position",
             "lap_riight", "slash", "lap_text",
             "time_01", "time_02", "time_03", "time_04",
             "time_05", "time_06", "coron00", "coron01",
@@ -154,7 +158,14 @@ namespace Pulsar
             }
         }
 
-        static u32 prevControlCount = 0;
+        // RacedataSettings::modeFlags bit that vanilla uses to team-colour the position pane
+        static const u32 TEAMS_FLAG = 2;
+
+        // Restores the nw4r default vertex colours, which is the vanilla state for the position pane
+        static void SetPaneWhite(nw4r::lyt::Pane* pane) {
+            nw4r::lyt::Picture* pic = static_cast<nw4r::lyt::Picture*>(pane);
+            for (u32 i = 0; i < 4; ++i) pic->vertexColours[i] = 0xFFFFFFFF;
+        }
 
         bool RaceHUDColour::IsSplitscreen() {
             SectionMgr *mgr = SectionMgr::sInstance;
@@ -166,7 +177,7 @@ namespace Pulsar
         void RaceHUDColour::ApplyRaceHUDColours()
         {
 
-            // Before the control-count cache, which splitscreen must not consume
+            // Splitscreen keeps the vanilla player colours
             if (IsSplitscreen()) return;
 
             // Get current gradient colours from theme settings
@@ -183,15 +194,8 @@ namespace Pulsar
             if (!racePage)
                 return;
 
-            // Check if control count has changed
-            u32 controlCount = racePage->controlGroup.controlCount;
-
-            if (controlCount == prevControlCount)
-                return;
-            prevControlCount = controlCount;
-
             // Search through all controls in the race page
-            for (int i = 0; i < controlCount; ++i)
+            for (int i = 0; i < racePage->controlGroup.controlCount; ++i)
             {
                 const UIControl *control = racePage->controlGroup.GetControl(i);
                 if (!control)
@@ -226,13 +230,29 @@ namespace Pulsar
                                                    layoutControl->layout.GetPaneByName("lap_text") != nullptr);
                             bool hasTimerElements = (layoutControl->layout.GetPaneByName("time_01") != nullptr ||
                                                      layoutControl->layout.GetPaneByName("coron00") != nullptr);
+                            // The minimap's race_null Picture has a "coin" child pane
+                            bool isMinimap = (layoutControl->layout.GetPaneByName("coin") != nullptr);
 
                             // Only draw race_null panes that have associated elements
-                            if (hasLapElements || hasTimerElements)
+                            if (hasLapElements || hasTimerElements || isMinimap)
                             {
                                 // Apply gradient colour to the found pane
                                 SetPaneGradient(pane, startColour, endColour, direction);
                             }
+                        }
+                        else if (strcmp(pane->name, "position") == 0)
+                        {
+                            // Teams and splitscreen keep the vanilla player colour
+                            if (Racedata::sInstance->racesScenario.settings.modeFlags & TEAMS_FLAG) continue;
+
+                            const CtrlRaceBase *raceBase = static_cast<const CtrlRaceBase *>(control);
+                            const RaceinfoPlayer *player = Raceinfo::sInstance->players[raceBase->GetPlayerId()];
+
+                            // 1st-3rd keep gold/silver/bronze, so they must be reset to vanilla
+                            if (player != nullptr && player->position >= 4)
+                                SetPaneGradient(pane, startColour, endColour, direction);
+                            else
+                                SetPaneWhite(pane);
                         }
                         else
                         {
@@ -246,11 +266,6 @@ namespace Pulsar
 
         // Register hook to apply race HUD colours every frame during race
         RaceFrameHook RaceHUDColourHook(RaceHUDColour::ApplyRaceHUDColours);
-
-        // kmBranch(0x80857ac4, RaceHUDColour::ApplyRaceHUDColours); // end of RaceHUD::AfterControlUpdate
-
-        void ResetCount() { prevControlCount = 0; }
-        RaceLoadHook ResetCountHook(ResetCount);
 
     } // namespace UI
 } // namespace Pulsar
