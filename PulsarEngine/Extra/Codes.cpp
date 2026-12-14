@@ -74,6 +74,9 @@ namespace Pulsar {
     // Allow Looking Backwards During the Countdown [Gaberboo] https://mariokartwii.com/showthread.php?tid=2109
     kmWrite32(0x805A225C, 0x38800001);
 
+    // Allow Looking Backwards During Respawn [Ro] https://mariokartwii.com/showthread.php?tid=2128
+    kmWrite32(0x805A2284, 0x60000000);
+    
     // Cones Don't Slow [LucioWins] https://mariokartwii.com/showthread.php?tid=2382
     kmWrite32(0x80573778, 0xD0230020);
 
