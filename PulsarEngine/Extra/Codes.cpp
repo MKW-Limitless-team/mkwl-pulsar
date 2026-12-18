@@ -296,40 +296,53 @@ namespace Pulsar {
     // Can Open Friend Room Without Any Friends Added [Ro] https://mariokartwii.com/showthread.php?tid=2571
     kmWrite32(0x8064d364, 0x38600001);
 
+u8 itemboxes[] = {0x65, 0x76, 0xC9, 0xD4, 0xD5, 0xEE, 0x0};
+    static bool IsItemBoxesOnMinimapEnabled() {
+            return Settings::Mgr::Get().GetSettingValue(Settings::SETTINGSTYPE_RACE2, SETTINGRACE2_RADIO_ITEMBOXDISPLAY)
+                    == RACE2SETTING_ITEMBOXDISPLAY_ENABLED;
+    }
     // Show Item Boxes on Minimap [Ro] https://mariokartwii.com/showthread.php?tid=2469
     asmFunc ShowItemBoxesOnMinimap() {
         ASM(
             nofralloc;
+            stwu sp, -0x80 (r1);
+            stmw r3, 0x8 (r1);
+            bl IsItemBoxesOnMinimapEnabled;
+            cmpwi cr7, r3, 0;
+            lmw r3, 0x8 (r1);
+            addi r1, r1, 0x80;
+
             lhz r8, 2 (r7);
             lbz r11, 0xF (r7);
+            beq cr7, end;
 
-            cmpwi r5, 0x65;
-            beq setObjectColor;
-            cmpwi r5, 0x76;
-            beq setObjectColor;
-            cmpwi r5, 0xC9;
-            beq setObjectColor;
-            cmpwi r5, 0xD4;
-            beq setObjectColor;
-            cmpwi r5, 0xD5;
-            beq setObjectColor;
-            cmpwi r5, 0xEE;
-            beq setObjectColor;
-            b end;
+            lis r12, (itemboxes-1)@ha;
+            addi r12, r12, (itemboxes-1)@l;
 
-        setObjectColor:
-            li r11, 7;
+            loop:
+            lbzu r0, 1 (r12);
+            cmpwi r0, 0;
+            beq end;
 
-        setObjectSame:
+            isTargetObjectInTable:
+            cmpw r5, r0;
+            beq setObjectColor;
+
+            nextTableObjID:
+            b loop;
+
+            setObjectColor:
+            li r11, 0x7; //cyan
+
+            setObjectSame:
             mr r5, r8;
-
-        end:
+            end:
             blr;
-        )
+            )
     }
     kmWrite8(0x8088bff7, 0x01);
     kmBranch(0x8088c128, ShowItemBoxesOnMinimap);
-    kmPatchExitPoint(ShowItemBoxesOnMinimap, 0x8088c130);
+    kmPatchExitPoint(ShowItemBoxesOnMinimap, 0x8088c12c);
     kmWrite32(0x8088c1a0, 0x7D655B78);
 
     // MKDS Star Character Animation [Ro] https://mariokartwii.com/showthread.php?tid=2288
@@ -358,6 +371,5 @@ namespace Pulsar {
     kmWrite32(0x80650254, 0x60000000);
 
     // Disable CPU Rubberbanding Effect [B_squo] https://mariokartwii.com/showthread.php?tid=2217
-    kmWrite32(0x8057BD08, 0x38600000);
+    kmWrite32(0x8057bD08, 0x38600000);
 } // namespace Pulsar
->>>>>>> e92e6c7 (Fix zipper crash)
