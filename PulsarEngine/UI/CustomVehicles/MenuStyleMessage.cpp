@@ -23,7 +23,7 @@ static const StartButton START_BUTTONS[4] = {
 static u16 messageBoxHeld = 0;
 static bool messageBoxShowing = false;
 
-// BMG Information ID for a kart+style: 0x10000 + (kartId + style*VEHICLE_COUNT)*0x10 + 3
+// BMG Information ID for a kart+style: BMG_VEHICLE_STYLE_BASE + (kartId + style*VEHICLE_COUNT)*0x10 + 3
 static u32 BmgVehicleInfo(u32 kartId, u8 style) {
     return UI::BMG_VEHICLE_STYLE_BASE + (kartId + style * VEHICLE_COUNT) * 0x10 + 3;
 }
