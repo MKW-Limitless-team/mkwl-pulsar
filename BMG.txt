@@ -232,6 +232,7 @@
 
   5000   = Nametags
   5001   = Simplified Controls
+  5002   = Itemboxes on minimap
 
   5010   = Enabled
   5011   = Disabled
@@ -239,6 +240,8 @@
   5020   = Off
   5021   = Non-Exclusive
   5022   = Exclusive
+  5030   = Enabled
+  5031   = Disabled
 
   5100   = Always show nametags.
   5101   = Never show nametags.
