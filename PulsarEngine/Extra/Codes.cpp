@@ -358,5 +358,6 @@ namespace Pulsar {
     kmWrite32(0x80650254, 0x60000000);
 
     // Disable CPU Rubberbanding Effect [B_squo] https://mariokartwii.com/showthread.php?tid=2217
-    kmWrite32(0x805754A4, 0x38600000);
+    kmWrite32(0x8057BD08, 0x38600000);
 } // namespace Pulsar
+>>>>>>> e92e6c7 (Fix zipper crash)
